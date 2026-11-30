@@ -214,7 +214,7 @@ $createTableSQL = "CREATE TABLE IF NOT EXISTS eoi (
     job_reference VARCHAR(5) NOT NULL,
     first_name VARCHAR(20) NOT NULL,
     last_name VARCHAR(20) NOT NULL,
-    date_of_birth VARCHAR(10) NOT NULL,
+    date_of_birth DATE NOT NULL,
     gender ENUM('female', 'male', 'non-binary', 'prefer-not-to-say') NOT NULL,
     street_address VARCHAR(40) NOT NULL,
     suburb VARCHAR(40) NOT NULL,

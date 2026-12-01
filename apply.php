@@ -188,7 +188,7 @@ include __DIR__ . "/includes/header.inc";
                 $old,
                 "phone",
             ) ?>">
-            <small>8â12 digits, no spaces</small>
+            <small>8–12 digits, no spaces</small>
           </div>
         </div>
       </section>

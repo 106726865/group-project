@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+session_set_cookie_params(["httponly" => true, "samesite" => "Lax"]);
+session_start();
+
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: apply.php");
     exit();
@@ -22,12 +25,17 @@ $requiredPostFields = [
 ];
 foreach ($requiredPostFields as $field) {
     if (!isset($_POST[$field]) || !is_string($_POST[$field])) {
+        $_SESSION["form_errors"] = ["Please complete all required fields."];
         header("Location: apply.php");
         exit();
     }
 }
 
 require_once __DIR__ . "/settings.php";
+
+if (function_exists("mysqli_report")) {
+    mysqli_report(MYSQLI_REPORT_OFF);
+}
 
 $job_reference = trim(stripslashes($_POST["job_reference"]));
 $first_name = trim(stripslashes($_POST["first_name"]));
@@ -45,6 +53,16 @@ $other_skills =
         ? trim(stripslashes($_POST["other_skills"]))
         : "";
 
+$oldSkills = [];
+$rawSkills = $_POST["skills"] ?? [];
+if (is_array($rawSkills)) {
+    foreach ($rawSkills as $skill) {
+        if (is_string($skill)) {
+            $oldSkills[] = trim(stripslashes($skill));
+        }
+    }
+}
+
 $errors = [];
 
 if (!preg_match('/^[A-Za-z0-9]{5}$/', $job_reference)) {
@@ -59,14 +77,21 @@ if (!preg_match('/^[A-Za-z]{1,20}$/', $last_name)) {
 
 $dateParts = [];
 if (
-    !preg_match(
-        '/^([0-9]{2})\/([0-9]{2})\/([0-9]{4})$/',
+    preg_match(
+        '/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/',
         $date_of_birth,
         $dateParts,
-    ) ||
-    !checkdate((int) $dateParts[2], (int) $dateParts[1], (int) $dateParts[3])
+    ) &&
+    checkdate((int) $dateParts[2], (int) $dateParts[3], (int) $dateParts[1])
 ) {
-    $errors[] = "Date of birth must be a real date in DD/MM/YYYY format.";
+    $date_of_birth = sprintf(
+        "%04d-%02d-%02d",
+        (int) $dateParts[1],
+        (int) $dateParts[2],
+        (int) $dateParts[3],
+    );
+} else {
+    $errors[] = "Date of birth must be a real date in YYYY-MM-DD format.";
 }
 
 $allowedGenders = ["female", "male", "non-binary", "prefer-not-to-say"];
@@ -139,34 +164,28 @@ if (strlen($other_skills) > 1000) {
 }
 
 if ($errors !== []) {
-    $pageTitle = "CLAZITERIUM | Application error";
-    $pageStyles = ["apply-style.css"];
-    $inlineStyle = "";
-    $bodyClass = "";
+    $_SESSION["form_errors"] = $errors;
+    $_SESSION["form_old_input"] = [
+        "job_reference" => $job_reference,
+        "first_name" => $first_name,
+        "last_name" => $last_name,
+        "date_of_birth" => $date_of_birth,
+        "gender" => $gender,
+        "street_address" => $street_address,
+        "suburb" => $suburb,
+        "state" => $state,
+        "postcode" => $postcode,
+        "email" => $email,
+        "phone" => $phone,
+        "skills" => $oldSkills,
+        "other_skills" => $other_skills,
+    ];
 
-    include __DIR__ . "/includes/head.inc";
-    include __DIR__ . "/includes/header.inc";
-
-    $errorItems = "";
-    foreach ($errors as $error) {
-        $errorItems .= "      <li>" . htmlspecialchars($error) . "</li>" . "\n";
-    }
-
-    echo <<<HTML
-      <main class="application-page">
-        <header class="application-heading">
-          <h1>APPLICATION NOT SENT<span>.</span></h1>
-          <p class="application-intro">Please correct the problems below and submit the form again.</p>
-        </header>
-        <ul class="form-errors">
-    {$errorItems}    </ul>
-        <p><a href="apply.php">Back to the application form</a></p>
-      </main>
-    HTML;
-
-    include __DIR__ . "/includes/footer.inc";
+    header("Location: apply.php");
     exit();
 }
+
+$confirmationFirstName = $first_name;
 
 $job_reference = htmlspecialchars($job_reference);
 $first_name = htmlspecialchars($first_name);
@@ -325,25 +344,8 @@ $eoiNumber = $stmt->insert_id;
 $stmt->close();
 $conn->close();
 
-$pageTitle = "CLAZITERIUM | Application received";
-$pageStyles = ["apply-style.css"];
-$inlineStyle = "";
-$bodyClass = "";
+$_SESSION["last_eoi_number"] = $eoiNumber;
+$_SESSION["last_eoi_first_name"] = $confirmationFirstName;
 
-include __DIR__ . "/includes/head.inc";
-include __DIR__ . "/includes/header.inc";
-echo <<<HTML
-  <main class="application-page">
-    <header class="application-heading">
-      <h1>APPLICATION RECEIVED</h1>
-      <p class="application-intro">Thanks, {$first_name}. Your expression of interest has been saved.</p>
-    </header>
-    <section class="form-section">
-      <h2>Your EOI number</h2>
-      <p style="font-size: 2.5rem; font-weight: 700;">{$eoiNumber}</p>
-      <p>Quote this number if you contact us about your application.</p>
-      <p><a href="apply.php">Submit another application</a></p>
-    </section>
-  </main>
-HTML;
-include __DIR__ . "/includes/footer.inc";
+header("Location: confirmation.php");
+exit();

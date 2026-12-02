@@ -113,13 +113,13 @@
 .team-section figure {
   margin: 0;
   padding: 0.5rem;
-  border: 2px solid #ff8310;
-  background: #141414;
+  border: 2px solid var(--accent);
+  background: var(--surface);
 }
 
 .team-section figcaption {
   padding: 0.65rem 0.25rem 0.15rem;
-  color: #afafaf;
+  color: var(--text);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.06em;
@@ -256,31 +256,31 @@
 
 .facts-section table {
   min-width: 40rem;
-  background: #141414;
+  background: var(--surface);
   border-collapse: collapse;
 }
 
 .facts-section th,
 .facts-section td {
   padding: 0.7rem;
-  border: 1px solid #555555;
+  border: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
   line-height: 1.45;
 }
 
 .facts-section thead th {
-  background: #242424;
-  color: #ff8310;
+  background: var(--surface-raised);
+  color: var(--accent);
 }
 
 .facts-section tbody th {
-  color: #f0f0f0;
+  color: var(--header);
   white-space: nowrap;
 }
 
 .facts-section td {
-  color: #afafaf;
+  color: var(--text);
   font-size: 0.78rem;
 }
 
@@ -289,12 +289,12 @@
 }
 
 .facts-section tbody tr:hover {
-  background: #303030;
+  background: var(--surface-hover);
 }
 
 .facts-section tbody tr:hover th,
 .facts-section tbody tr:hover td {
-  color: #ffffff;
+  color: var(--header);
 }
 
 @media (max-width: 58rem) {

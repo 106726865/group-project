@@ -2,7 +2,7 @@
 .thecoolhire {
   height: 2rem;
   overflow: hidden;
-  background-color: #ffa928;
+  background-color: var(--hire-bg);
   animation: hiring-background-flash 4s linear infinite;
 }
 
@@ -31,7 +31,7 @@
 
 .hire-gr > span:not(.main-strip) {
   flex: 0 0 auto;
-  color: #25150D;
+  color: var(--hire-text);
   font-size: 1.05rem;
   animation: hiring-text-flash 4s linear infinite;
 }
@@ -69,32 +69,32 @@
 @keyframes hiring-background-flash {
   0%,
   48.387% {
-    background-color: #ffa928;
+    background-color: var(--hire-bg);
   }
 
   50%,
   98.387% {
-    background-color: #ff372b;
+    background-color: var(--hire-flash);
   }
 
   100% {
-    background-color: #ffa928;
+    background-color: var(--hire-bg);
   }
 }
 
 @keyframes hiring-text-flash {
   0%,
   48.387% {
-    color: #25150D;
+    color: var(--hire-text);
   }
 
   50%,
   98.387% {
-    color: #ffded1;
+    color: var(--hire-flash-text);
   }
 
   100% {
-    color: #25150D;
+    color: var(--hire-text);
   }
 }
 

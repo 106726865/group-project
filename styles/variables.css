@@ -5,7 +5,14 @@
     --header: rgb(240 240 240 / 100%);
     --accent: rgb(255, 131, 16);
     --surface: rgb(20 20 20 / 100%);
+    --surface-raised: rgb(36 36 36 / 100%);
+    --surface-hover: rgb(48 48 48 / 100%);
     --border: rgb(255 255 255 / 35%);
+    --danger: rgb(255 90 90 / 100%);
+    --hire-bg: rgb(255 169 40 / 100%);
+    --hire-text: rgb(37 21 13 / 100%);
+    --hire-flash: rgb(255 55 43 / 100%);
+    --hire-flash-text: rgb(255 222 209 / 100%);
     --font-body:
         "Space Grotesk", "GT America", "Inter", "Helvetica Neue", Helvetica,
         Arial, sans-serif;
